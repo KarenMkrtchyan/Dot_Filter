@@ -48,7 +48,8 @@
       gap: getInputValue('gap'),
       blackThresh: getInputValue('blackThresh'),
       tintStrength: getInputValue('tint') / 100,
-      tintRgb
+      tintRgb,
+      invert: document.getElementById('invert')?.checked ?? false
     };
   }
 
@@ -67,7 +68,7 @@
   }
 
   function renderDots() {
-    const { dotSize, gap, blackThresh, tintStrength, tintRgb } = getParams();
+    const { dotSize, gap, blackThresh, tintStrength, tintRgb, invert } = getParams();
     const step = dotSize + gap;
     const W = offscreen.width;
     const H = offscreen.height;
@@ -92,7 +93,8 @@
         const r = data[idx];
         const g = data[idx + 1];
         const b = data[idx + 2];
-        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        let luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (invert) luma = 255 - luma;
 
         if (luma < blackThresh) continue;
 
@@ -123,7 +125,7 @@
   }
 
   function exportSvg() {
-    const { dotSize, gap, blackThresh, tintStrength, tintRgb } = getParams();
+    const { dotSize, gap, blackThresh, tintStrength, tintRgb, invert } = getParams();
     const step = dotSize + gap;
     const W = offscreen.width;
     const H = offscreen.height;
@@ -142,7 +144,8 @@
         const r = data[idx];
         const g = data[idx + 1];
         const b = data[idx + 2];
-        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        let luma = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (invert) luma = 255 - luma;
 
         if (luma < blackThresh) continue;
 
@@ -246,6 +249,11 @@
   }
 
   ['dotSize', 'gap', 'blackThresh', 'tint'].forEach(bindSlider);
+
+  const invertEl = document.getElementById('invert');
+  if (invertEl) {
+    invertEl.addEventListener('change', renderDots);
+  }
 
   if (exportBtn) {
     exportBtn.addEventListener('click', exportSvg);
